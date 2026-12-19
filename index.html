@@ -1,0 +1,519 @@
+<title>Canal Yoshi</title>
+<meta name="claude:search" content="Site de um canal de animações 3D chamado Yoshi, com histórias de 'E se...'. Tem três jogos (Pare o tempo, um quiz de qual personagem você é e uma memória de cartas), os personagens Yoshi, Levi, Bia e Supernova e ideias para a parte 2. Visual roxo e dourado, em português.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700&display=swap">
+<style>
+/* Layout: noite roxa de museu; faixa de abertura com o Yoshi, jogo no centro, personagens e próximos episódios abaixo */
+:root {
+  --bg: #1a1038;
+  --bg2: #241552;
+  --card: #2e1c66;
+  --line: #4a34a0;
+  --fg: #f4efff;
+  --muted: #b9a9ec;
+  --gold: #ffcf4a;
+  --pink: #ff7ac0;
+  --violet: #8f63f0;
+  --ink: #17102e;
+  --display: 'Baloo 2', 'Trebuchet MS', system-ui, sans-serif;
+  --body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 17px; line-height: 1.5; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+.wrap { max-width: 980px; margin: 0 auto; }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.05; margin: 0; text-wrap: balance; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 18px; flex-wrap: wrap; }
+.logo { font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: .01em; }
+.logo span { color: var(--gold); }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 800; font-size: 18px;
+  background: var(--gold); color: var(--ink); text-decoration: none; padding: 10px 20px; border-radius: 999px; border: 0; cursor: pointer;
+}
+.btn:hover { filter: brightness(1.07); }
+.btn:focus-visible, .chip:focus-visible, .stop:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+.btn.ghost { background: transparent; color: var(--fg); border: 2px solid var(--line); }
+.hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 24px; align-items: center; padding-block: 24px 40px; }
+.hero h1 { font-size: clamp(44px, 9vw, 86px); font-weight: 800; }
+.hero h1 em { font-style: normal; color: var(--gold); }
+.hero p { color: var(--muted); max-width: 46ch; margin: 14px 0 22px; }
+.hero .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.stage-art { justify-self: center; width: min(300px, 70vw); }
+section { padding-block: 28px; }
+h2 { font-size: clamp(30px, 5vw, 44px); font-weight: 800; margin-bottom: 6px; }
+.sub { color: var(--muted); margin: 0 0 18px; max-width: 60ch; }
+
+/* jogo */
+.game { background: var(--bg2); border: 2px solid var(--line); border-radius: 28px; padding: 22px; display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 24px; align-items: center; }
+.clock { position: relative; width: 100%; max-width: 360px; justify-self: center; transition: filter .3s; }
+.clock.frozen { filter: grayscale(1) brightness(.8) hue-rotate(250deg); }
+.clock svg { display: block; width: 100%; height: auto; }
+.rounds { display: flex; gap: 8px; margin: 0 0 12px; }
+.pip { width: 38px; height: 10px; border-radius: 6px; background: var(--line); }
+.pip.done { background: var(--gold); }
+.pip.now { background: var(--pink); }
+.score { font-family: var(--display); font-size: 56px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.score small { font-size: 20px; color: var(--muted); font-weight: 600; }
+.say { min-height: 3.2em; color: var(--muted); margin: 8px 0 16px; }
+.say b { color: var(--gold); font-family: var(--display); font-size: 24px; font-weight: 800; display: block; }
+.stop { font-family: var(--display); font-weight: 800; font-size: 28px; width: 100%; padding: 18px; border-radius: 22px; border: 0; background: var(--violet); color: #fff; cursor: pointer; box-shadow: 0 6px 0 #5a38b8; }
+.stop:active { transform: translateY(4px); box-shadow: 0 2px 0 #5a38b8; }
+.best { color: var(--muted); font-size: 15px; margin-top: 12px; }
+
+/* personagens */
+.cast { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.card { background: var(--card); border-radius: 22px; padding: 14px 14px 18px; border: 2px solid transparent; }
+.card svg { width: 100%; height: 150px; display: block; }
+.card h3 { font-size: 24px; margin: 6px 0 2px; }
+.card p { margin: 0; color: var(--muted); font-size: 15px; }
+.card.hero-card { border-color: var(--gold); }
+
+/* episodio e ideias */
+.ep { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; background: var(--card); border-radius: 24px; padding: 22px; }
+.ep h3 { font-size: clamp(24px, 4vw, 34px); }
+.meta { color: var(--muted); font-size: 15px; margin-top: 6px; }
+.tag { display: inline-block; background: var(--gold); color: var(--ink); font-family: var(--display); font-weight: 800; font-size: 14px; padding: 2px 10px; border-radius: 999px; margin-bottom: 8px; }
+.ideas { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { font-family: var(--body); font-weight: 700; font-size: 16px; color: var(--fg); background: var(--bg2); border: 2px solid var(--line); border-radius: 999px; padding: 10px 16px; cursor: pointer; text-align: left; }
+.chip[aria-pressed="true"] { background: var(--violet); border-color: var(--violet); }
+.pick { margin-top: 14px; color: var(--muted); min-height: 1.5em; }
+footer { border-top: 2px solid var(--line); margin-top: 30px; padding-top: 20px; color: var(--muted); font-size: 15px; }
+
+/* tela do personagem */
+button.card { font: inherit; color: inherit; text-align: left; cursor: pointer; width: 100%; }
+button.card:hover { border-color: var(--gold); }
+button.card:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+.card .more { display: inline-block; margin-top: 8px; color: var(--gold); font-weight: 700; font-size: 14px; }
+.modal { position: fixed; inset: 0; z-index: 50; background: rgba(14, 8, 32, .88); display: flex; align-items: center; justify-content: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.modal[hidden] { display: none; }
+.sheet { position: relative; width: 100%; max-width: 760px; min-height: min(520px, 100%); max-height: 100%; overflow: hidden auto; background: var(--card); border: 2px solid var(--gold); border-radius: 30px; padding: 32px 28px; }
+.sheet .big { position: absolute; right: -14px; bottom: -10px; width: min(62%, 380px); height: auto; opacity: .55; pointer-events: none; }
+.sheet .big svg { width: 100%; height: auto; display: block; }
+.sheet .txt { position: relative; max-width: 54ch; }
+.sheet h3 { font-size: clamp(40px, 8vw, 64px); font-weight: 800; color: var(--gold); }
+.sheet .papel { color: var(--pink); font-weight: 700; margin: 4px 0 14px; }
+.sheet p { margin: 0 0 14px; font-size: 18px; }
+.sheet dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 16px; }
+.sheet dt { color: var(--muted); }
+.sheet dd { margin: 0; font-weight: 700; }
+.fechar { position: absolute; top: 14px; right: 14px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: var(--bg2); color: var(--fg); font-size: 24px; line-height: 1; cursor: pointer; }
+.fechar:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+@media (max-width: 760px) { .sheet { padding: 28px 20px 40px; } .sheet .big { width: 78%; opacity: .4; } .sheet .txt { padding-right: 0; } }
+/* quiz e memoria */
+.box { background: var(--bg2); border: 2px solid var(--line); border-radius: 28px; padding: 22px; }
+.q { font-family: var(--display); font-weight: 800; font-size: clamp(24px, 4vw, 32px); line-height: 1.1; margin: 8px 0 16px; }
+.step { color: var(--muted); font-size: 15px; }
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.opt { font-family: var(--body); font-weight: 700; font-size: 17px; text-align: left; color: var(--fg); background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 14px 16px; cursor: pointer; }
+.opt:hover { border-color: var(--gold); }
+.opt:focus-visible, .mcard:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+.res { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; align-items: center; }
+.res svg { width: 100%; height: auto; }
+.res h3 { font-size: clamp(30px, 5vw, 44px); color: var(--gold); }
+.res p { color: var(--muted); margin: 6px 0 14px; }
+.memo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; max-width: 520px; }
+.mcard { aspect-ratio: 3 / 4; border: 2px solid var(--line); border-radius: 16px; background: var(--violet); color: #fff; font-family: var(--display); font-weight: 800; font-size: 34px; cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center; }
+.mcard svg { width: 100%; height: 100%; }
+.mcard.open { background: var(--card); }
+.mcard.ok { background: var(--card); border-color: var(--gold); }
+.mhead { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+@media (max-width: 760px) {
+  .opts { grid-template-columns: 1fr; }
+  .res { grid-template-columns: 100px minmax(0, 1fr); }
+  .hero { grid-template-columns: 1fr; text-align: left; }
+  .stage-art { order: -1; width: min(220px, 60vw); justify-self: start; }
+  .game { grid-template-columns: 1fr; padding: 16px; }
+  .cast { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ep { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .clock { transition: none; } }
+
+/* botao de codigo (aparece no fim da pagina) e tela de codigos */
+.cod-btn { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 40; width: 56px; height: 56px; border-radius: 16px; border: 2px solid var(--gold); background: var(--ink); color: var(--gold); font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-weight: 700; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity .25s, transform .25s; }
+.cod-btn.on { opacity: 1; transform: none; pointer-events: auto; }
+.cod-btn:focus-visible, .cod-in:focus-visible, .cod-ok:focus-visible, .cod-x:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+.cod { position: fixed; inset: 0; z-index: 60; background: #0d0820; color: #c9f7d4; display: flex; flex-direction: column; min-height: 100dvh; font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; }
+.cod[hidden] { display: none; }
+.cod-top { flex: 1 1 auto; overflow: auto; padding: 56px 22px 18px; }
+.cod-top h2 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 6vw, 46px); color: var(--gold); margin: 0 0 14px; }
+.cod-top pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 15px; line-height: 1.7; color: #9fe8b4; }
+.cod-top .dim { color: #6f63a8; }
+.cod-top .hi { color: var(--pink); }
+.cod-x { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 14px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: var(--bg2); color: var(--fg); font-size: 24px; line-height: 1; cursor: pointer; }
+.cod-bottom { flex: 0 0 auto; padding: 14px 18px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 10px; border-top: 2px solid var(--line); background: #140c30; }
+.cod-row { display: flex; gap: 10px; width: min(520px, 100%); }
+.cod-in { flex: 1; min-width: 0; font: inherit; font-size: 18px; color: var(--fg); background: var(--ink); border: 2px solid var(--line); border-radius: 14px; padding: 13px 14px; }
+.cod-ok { font: inherit; font-weight: 700; font-size: 18px; color: var(--ink); background: var(--gold); border: 0; border-radius: 14px; padding: 0 20px; cursor: pointer; }
+.cod-msg { min-height: 24px; font-size: 15px; color: var(--muted); text-align: center; }
+.cod-msg.erro { color: #ff9ab0; }
+.cod-video { width: min(720px, 100%); max-height: 46dvh; border-radius: 16px; border: 2px solid var(--gold); background: #000; }
+.cod-video[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .cod-btn { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="logo">Yoshi<span>.</span></div>
+    <a class="btn ghost" href="https://www.youtube.com/@y0shisz_x" target="_blank" rel="noopener">@y0shisz_x</a>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>E se <em>você</em> parasse o tempo?</h1>
+      <p>Animações 3D de “E se...” com poderes, mistério e aventura. Aqui você joga, descobre qual personagem é, conhece a turma e escolhe o próximo episódio.</p>
+      <div class="cta">
+        <a class="btn" href="#jogo">Jogar agora</a>
+        <a class="btn ghost" href="https://www.youtube.com/@y0shisz_x" target="_blank" rel="noopener">Ver os vídeos</a>
+      </div>
+    </div>
+    <div class="stage-art" id="art-yoshi" role="img" aria-label="O Yoshi acenando"></div>
+  </div>
+
+  <section id="jogo" aria-labelledby="t-jogo">
+    <h2 id="t-jogo">Pare o tempo</h2>
+    <p class="sub">O ponteiro gira. Aperte PARAR quando ele estiver na zona dourada. São 5 rodadas, cada uma mais rápida.</p>
+    <div class="game">
+      <div class="clock" id="clock">
+        <svg viewBox="0 0 300 300" aria-hidden="true">
+          <circle cx="150" cy="150" r="140" fill="#f6f1ff" stroke="#17102e" stroke-width="8"/>
+          <g id="ticks"></g>
+          <path id="zone" fill="none" stroke="#ffcf4a" stroke-width="22" stroke-linecap="butt"/>
+          <line id="hand" x1="150" y1="150" x2="150" y2="30" stroke="#17102e" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="150" cy="150" r="14" fill="#8f63f0" stroke="#17102e" stroke-width="5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="rounds" id="rounds" aria-hidden="true"></div>
+        <div class="score"><span id="score">0</span> <small>/ 500</small></div>
+        <div class="say" id="say" aria-live="polite">Pronto? Aperte o botão para começar.</div>
+        <button class="stop" id="stop" type="button">COMEÇAR</button>
+        <div class="best" id="best"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="quiz" aria-labelledby="t-quiz">
+    <h2 id="t-quiz">Qual personagem você é?</h2>
+    <p class="sub">Cinco perguntas rápidas. Responda sem pensar muito.</p>
+    <div class="box" id="quizbox"></div>
+  </section>
+
+  <section id="memoria" aria-labelledby="t-memo">
+    <h2 id="t-memo">Memória da turma</h2>
+    <p class="sub">Vire duas cartas por vez e ache os pares com o menor número de jogadas.</p>
+    <div class="box">
+      <div class="mhead"><div>Jogadas: <b id="mmoves">0</b> · Pares: <b id="mpairs">0</b>/4 <span id="mbest" class="step"></span></div><button class="btn ghost" id="mreset" type="button">Embaralhar</button></div>
+      <div class="memo" id="memo"></div>
+      <div class="pick" id="mwin" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-turma">
+    <h2 id="t-turma">A turma</h2>
+    <p class="sub">Os personagens das histórias do canal.</p>
+    <div class="cast" id="cast"></div>
+  </section>
+
+  <section aria-labelledby="t-ep">
+    <h2 id="t-ep">Último episódio</h2>
+    <div class="ep">
+      <div>
+        <span class="tag">NOVO</span>
+        <h3>E se você ganhasse os poderes do Jotaro?</h3>
+        <div class="meta">11 min · O Yoshi ganha o Supernova num museu, para o tempo por 30 segundos e persegue um ladrão.</div>
+      </div>
+      <a class="btn" href="https://www.youtube.com/@y0shisz_x" target="_blank" rel="noopener">Assistir</a>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-p2">
+    <h2 id="t-p2">Parte 2: o que vem agora?</h2>
+    <p class="sub">Toque na ideia que você quer ver. Depois comente CONTINUA no vídeo e a sua opção vale ainda mais.</p>
+    <div class="ideas" id="ideas"></div>
+    <div class="pick" id="pick" aria-live="polite"></div>
+  </section>
+
+  <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-nome">
+    <div class="sheet" id="sheet">
+      <button class="fechar" id="fechar" type="button" aria-label="Fechar">×</button>
+      <div class="big" id="m-big" aria-hidden="true"></div>
+      <div class="txt">
+        <h3 id="m-nome"></h3>
+        <div class="papel" id="m-papel"></div>
+        <p id="m-bio"></p>
+        <dl id="m-fatos"></dl>
+      </div>
+    </div>
+  </div>
+
+  <button class="cod-btn" id="cod-btn" type="button" aria-label="Abrir a tela de códigos">&lt;/&gt;</button>
+  <div class="cod" id="cod" hidden role="dialog" aria-modal="true" aria-labelledby="cod-h">
+    <button class="cod-x" id="cod-x" type="button" aria-label="Fechar">×</button>
+    <div class="cod-top">
+      <h2 id="cod-h">Códigos</h2>
+<pre><span class="dim">// canal: Yoshi  ·  @y0shisz_x</span>
+<span class="hi">const</span> tempo = <span class="hi">parar</span>(30);   <span class="dim">// ZA WARUDO!</span>
+<span class="hi">const</span> stand = <span class="hi">"Supernova"</span>;
+<span class="hi">function</span> poder() {
+  <span class="hi">return</span> <span class="hi">"só o Yoshi vê"</span>;
+}
+<span class="dim">// tem um código secreto escondido por aqui...
+// escreva ele lá embaixo e aperte OK.</span></pre>
+    </div>
+    <div class="cod-bottom">
+      <video class="cod-video" id="cod-video" controls playsinline preload="none" hidden></video>
+      <div class="cod-msg" id="cod-msg" aria-live="polite"></div>
+      <form class="cod-row" id="cod-form" autocomplete="off">
+        <input class="cod-in" id="cod-in" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="escreva o código" aria-label="Escreva o código">
+        <button class="cod-ok" type="submit">OK</button>
+      </form>
+    </div>
+  </div>
+
+  <footer>Canal Yoshi · @y0shisz_x · Animações 3D de “E se...”</footer>
+</div>
+
+<script>
+(function () {
+  // ---------- personagens em SVG ----------
+  function boneco(o) {
+    var cab = o.cabelo || '#1c1c26', pele = o.pele || '#f6d3b8', cam = o.camisa, calca = o.calca, tenis = o.tenis || '#f5f5f5';
+    var s = '<svg viewBox="0 0 120 170" aria-hidden="true">';
+    s += '<rect x="40" y="112" width="15" height="42" fill="' + calca + '" stroke="#17102e" stroke-width="3"/><rect x="65" y="112" width="15" height="42" fill="' + calca + '" stroke="#17102e" stroke-width="3"/>';
+    s += '<rect x="36" y="152" width="22" height="9" rx="3" fill="' + tenis + '" stroke="#17102e" stroke-width="3"/><rect x="62" y="152" width="22" height="9" rx="3" fill="' + tenis + '" stroke="#17102e" stroke-width="3"/>';
+    s += '<rect x="22" y="76" width="13" height="40" rx="3" fill="' + cam + '" stroke="#17102e" stroke-width="3"/>';
+    s += o.aceno ? '<rect x="85" y="40" width="13" height="40" rx="3" fill="' + cam + '" stroke="#17102e" stroke-width="3" transform="rotate(25 91 78)"/><circle cx="98" cy="36" r="7" fill="' + pele + '" stroke="#17102e" stroke-width="3"/>'
+                  : '<rect x="85" y="76" width="13" height="40" rx="3" fill="' + cam + '" stroke="#17102e" stroke-width="3"/>';
+    s += '<rect x="34" y="72" width="52" height="46" rx="14" fill="' + cam + '" stroke="#17102e" stroke-width="3"/>';
+    s += '<circle cx="60" cy="46" r="30" fill="' + pele + '" stroke="#17102e" stroke-width="3"/>';
+    if (o.tipo === 'yoshi') s += '<path d="M30 42 C30 14 90 14 90 42 L84 30 L74 40 L62 26 L50 40 L38 30 Z" fill="' + cab + '" stroke="#17102e" stroke-width="3"/>';
+    if (o.tipo === 'levi') s += '<path d="M30 40 C30 16 90 16 90 40 L86 20 L76 34 L66 14 L56 32 L44 16 L38 32 Z" fill="' + cab + '" stroke="#17102e" stroke-width="3"/>';
+    if (o.tipo === 'bia') s += '<path d="M30 46 C26 14 94 14 90 46 L90 80 L80 80 L82 40 L40 34 L38 80 L30 80 Z" fill="' + cab + '" stroke="#17102e" stroke-width="3"/><circle cx="86" cy="30" r="6" fill="#ff5fa6" stroke="#17102e" stroke-width="2.5"/>';
+    s += '<ellipse cx="49" cy="50" rx="4.5" ry="6.5" fill="#17102e"/><ellipse cx="71" cy="50" rx="4.5" ry="6.5" fill="#17102e"/><circle cx="50.5" cy="48" r="1.6" fill="#fff"/><circle cx="72.5" cy="48" r="1.6" fill="#fff"/>';
+    s += '<path d="M51 63 Q60 70 69 63" fill="none" stroke="#17102e" stroke-width="3.5" stroke-linecap="round"/>';
+    return s + '</svg>';
+  }
+  function supernova() {
+    var s = '<svg viewBox="0 0 120 170" aria-hidden="true">';
+    for (var i = 0; i < 10; i++) { var a = i * 36 - 90, r = a * Math.PI / 180; s += '<rect x="-3.5" y="-30" width="7" height="22" rx="2" fill="' + (i % 2 ? '#ffcf4a' : '#ff7ac0') + '" transform="translate(60 44) rotate(' + (a + 90) + ') translate(0 -22)" stroke="#17102e" stroke-width="2"/>'; }
+    s += '<rect x="40" y="112" width="15" height="42" fill="#7a46d8" stroke="#17102e" stroke-width="3"/><rect x="65" y="112" width="15" height="42" fill="#7a46d8" stroke="#17102e" stroke-width="3"/>';
+    s += '<rect x="36" y="152" width="22" height="9" rx="3" fill="#ffcf4a" stroke="#17102e" stroke-width="3"/><rect x="62" y="152" width="22" height="9" rx="3" fill="#ffcf4a" stroke="#17102e" stroke-width="3"/>';
+    s += '<rect x="20" y="76" width="14" height="42" rx="3" fill="#8f63f0" stroke="#17102e" stroke-width="3"/><rect x="86" y="76" width="14" height="42" rx="3" fill="#8f63f0" stroke="#17102e" stroke-width="3"/>';
+    s += '<rect x="20" y="104" width="14" height="9" fill="#ffcf4a" stroke="#17102e" stroke-width="2.5"/><rect x="86" y="104" width="14" height="9" fill="#ffcf4a" stroke="#17102e" stroke-width="2.5"/>';
+    s += '<rect x="32" y="72" width="56" height="46" rx="12" fill="#8f63f0" stroke="#17102e" stroke-width="3"/>';
+    s += '<path d="M60 83 L64 93 L75 94 L66 101 L70 111 L60 105 L50 111 L54 101 L45 94 L56 93 Z" fill="#ffcf4a" stroke="#17102e" stroke-width="2.5"/>';
+    s += '<circle cx="60" cy="44" r="28" fill="#fbf8ff" stroke="#17102e" stroke-width="3"/><rect x="38" y="38" width="44" height="12" rx="3" fill="#6a3bd0" stroke="#17102e" stroke-width="2.5"/>';
+    return s + '</svg>';
+  }
+  var elenco = [
+    { nome: 'Yoshi', txt: 'O herói. Calmo, esperto e dono do Supernova.', papel: 'O herói da turma', bio: 'Yoshi Joestar é um garoto calmo e esperto que adora museus. Tudo mudou quando um relógio de 200 anos brilhou e ele ganhou o Supernova. Agora ele para o tempo por 30 segundos e usa isso para ajudar os amigos... e para pregar peças no Levi.', fatos: [['Poder', 'Parar o tempo por 30 segundos'], ['Melhores amigos', 'Levi e Bia'], ['Cor', 'Azul-marinho']], svg: boneco({ tipo: 'yoshi', camisa: '#1b3482', calca: '#1e2646', aceno: true }), cls: 'hero-card' },
+    { nome: 'Levi', txt: 'O melhor amigo. Vive com fome e nunca obedece aviso.', papel: 'O melhor amigo', bio: 'Levi vive com fome e nunca obedece um aviso. Já derrubou o vaso da escola e encosta em tudo no museu. Mesmo assim, é o amigo que sempre fica ao lado do Yoshi, até quando o assunto é perigoso.', fatos: [['Maior talento', 'Achar comida'], ['Frase', '“Eu nem ia tocar...”'], ['Cor', 'Laranja']], svg: boneco({ tipo: 'levi', cabelo: '#5f371e', pele: '#e3a678', camisa: '#eb8228', calca: '#3c508c' }) },
+    { nome: 'Bia', txt: 'A fotógrafa da turma. Não deixa passar nada.', papel: 'A fotógrafa da turma', bio: 'Bia tira foto de tudo, repara em detalhes que ninguém vê e desconfia do Yoshi antes de todo mundo. Quando ela diz que tem algo estranho, geralmente tem mesmo.', fatos: [['Maior talento', 'Notar os detalhes'], ['Frase', '“Yoshi, como você faz isso?!”'], ['Cor', 'Amarelo']], svg: boneco({ tipo: 'bia', cabelo: '#46281a', camisa: '#f0c83c', calca: '#963c8c', tenis: '#ff7ac0' }) },
+    { nome: 'Supernova', txt: 'O stand roxo do Yoshi. Para o tempo por 30 segundos.', papel: 'O stand do Yoshi', bio: 'O Supernova é o stand roxo do Yoshi, e só o Yoshi consegue ver. Tem a cabeça branca com raios de sol e uma estrela dourada no peito. Ele para o tempo por 30 segundos e dá socos muito rápidos.', fatos: [['Poder', 'Parar o tempo e socos rápidos'], ['Dono', 'Yoshi'], ['Cor', 'Roxo']], svg: supernova() }
+  ];
+  document.getElementById('art-yoshi').innerHTML = boneco({ tipo: 'yoshi', camisa: '#1b3482', calca: '#1e2646', aceno: true }).replace('viewBox="0 0 120 170"', 'viewBox="0 0 120 170" style="width:100%;height:auto"');
+  document.getElementById('cast').innerHTML = elenco.map(function (c, i) {
+    return '<button type="button" class="card ' + (c.cls || '') + '" data-i="' + i + '">' + c.svg + '<h3>' + c.nome + '</h3><p>' + c.txt + '</p><span class="more">Ver mais</span></button>';
+  }).join('');
+  var modal = document.getElementById('modal'), voltar = null;
+  function abre(i, origem) {
+    var c = elenco[i]; voltar = origem || null;
+    document.getElementById('m-nome').textContent = c.nome; document.getElementById('m-papel').textContent = c.papel;
+    document.getElementById('m-bio').textContent = c.bio;
+    document.getElementById('m-big').innerHTML = c.svg;
+    document.getElementById('m-fatos').innerHTML = c.fatos.map(function (f) { return '<dt>' + f[0] + '</dt><dd>' + f[1] + '</dd>'; }).join('');
+    modal.hidden = false; document.getElementById('sheet').scrollTop = 0; document.getElementById('fechar').focus();
+  }
+  function fecha() { modal.hidden = true; if (voltar) { try { voltar.focus(); } catch (e) {} } }
+  document.getElementById('cast').addEventListener('click', function (e) {
+    var b = e.target.closest('.card'); if (b) abre(parseInt(b.dataset.i, 10), b);
+  });
+  document.getElementById('fechar').addEventListener('click', fecha);
+  modal.addEventListener('click', function (e) { if (e.target === modal) fecha(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) fecha(); });
+
+  // ---------- relogio / jogo ----------
+  var NS = 'http://www.w3.org/2000/svg';
+  var ticks = document.getElementById('ticks');
+  for (var i = 0; i < 12; i++) {
+    var l = document.createElementNS(NS, 'line'), a = i * 30 * Math.PI / 180, big = i % 3 === 0;
+    l.setAttribute('x1', 150 + Math.sin(a) * (big ? 108 : 118)); l.setAttribute('y1', 150 - Math.cos(a) * (big ? 108 : 118));
+    l.setAttribute('x2', 150 + Math.sin(a) * 128); l.setAttribute('y2', 150 - Math.cos(a) * 128);
+    l.setAttribute('stroke', '#17102e'); l.setAttribute('stroke-width', big ? 6 : 3); ticks.appendChild(l);
+  }
+  var hand = document.getElementById('hand'), zone = document.getElementById('zone'), clock = document.getElementById('clock');
+  var btn = document.getElementById('stop'), say = document.getElementById('say'), scoreEl = document.getElementById('score');
+  var roundsEl = document.getElementById('rounds'), bestEl = document.getElementById('best');
+  var SPEED = [150, 195, 245, 305, 380], WIDTH = [46, 36, 28, 22, 16];
+  var estado = 'parado', rodada = 0, total = 0, ang = 0, alvo = 0, last = 0, raf = 0;
+
+  function melhor() { try { return parseInt(localStorage.getItem('yoshi-melhor') || '0', 10) || 0; } catch (e) { return 0; } }
+  function guardar(v) { try { localStorage.setItem('yoshi-melhor', String(v)); } catch (e) {} }
+  function showBest() { var b = melhor(); bestEl.textContent = b ? 'Seu recorde neste aparelho: ' + b + ' de 500' : ''; }
+  function pips() {
+    roundsEl.innerHTML = '';
+    for (var i = 0; i < 5; i++) { var p = document.createElement('div'); p.className = 'pip' + (i < rodada ? ' done' : (i === rodada && estado === 'girando' ? ' now' : '')); roundsEl.appendChild(p); }
+  }
+  function arco(c, w) {
+    function pt(d) { var r = (d - 90) * Math.PI / 180; return [150 + 118 * Math.cos(r), 150 + 118 * Math.sin(r)]; }
+    var p1 = pt(c - w / 2), p2 = pt(c + w / 2);
+    zone.setAttribute('d', 'M' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2) + ' A118 118 0 0 1 ' + p2[0].toFixed(2) + ' ' + p2[1].toFixed(2));
+  }
+  function desenha() { hand.setAttribute('transform', 'rotate(' + ang.toFixed(2) + ' 150 150)'); }
+  function loop(ts) {
+    if (!last) last = ts;
+    var dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+    ang = (ang + SPEED[rodada] * dt) % 360; desenha();
+    raf = requestAnimationFrame(loop);
+  }
+  function novaRodada() {
+    alvo = 40 + Math.random() * 280; arco(alvo, WIDTH[rodada]);
+    estado = 'girando'; last = 0; btn.textContent = 'PARAR'; pips();
+    say.innerHTML = 'Rodada ' + (rodada + 1) + ' de 5'; clock.classList.remove('frozen');
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  }
+  function parar() {
+    cancelAnimationFrame(raf);
+    var erro = Math.abs(((ang - alvo + 540) % 360) - 180), meio = WIDTH[rodada] / 2;
+    var pts = erro <= meio ? 100 - Math.round(erro / meio * 30) : Math.max(0, Math.round(70 - (erro - meio) * 1.6));
+    var msg = pts >= 95 ? 'PERFEITO!' : pts >= 70 ? 'Na zona!' : pts >= 40 ? 'Quase!' : 'Longe...';
+    total += pts; scoreEl.textContent = total; clock.classList.add('frozen');
+    rodada++; estado = rodada >= 5 ? 'fim' : 'pausa'; pips();
+    if (estado === 'fim') {
+      var b = melhor(), novo = total > b; if (novo) guardar(total);
+      var rank = total >= 430 ? 'Mestre do tempo' : total >= 330 ? 'Piloto do relógio' : total >= 220 ? 'Aprendiz' : 'Levi na pista';
+      say.innerHTML = '<b>' + rank + '</b>' + (novo ? 'Novo recorde: ' + total + ' pontos!' : 'Você fez ' + total + ' pontos.'); btn.textContent = 'JOGAR DE NOVO'; showBest();
+    } else { say.innerHTML = '<b>' + msg + '</b>+' + pts + ' pontos'; btn.textContent = 'PRÓXIMA RODADA'; }
+  }
+  function acao() {
+    if (estado === 'girando') parar();
+    else if (estado === 'fim') { rodada = 0; total = 0; scoreEl.textContent = '0'; novaRodada(); }
+    else novaRodada();
+  }
+  btn.addEventListener('click', acao);
+  document.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' && document.activeElement && document.activeElement.tagName !== 'BUTTON' && document.activeElement.tagName !== 'A') { e.preventDefault(); acao(); }
+  });
+  arco(0, 0); zone.setAttribute('d', ''); desenha(); pips(); showBest();
+
+  // ---------- quiz ----------
+  var perguntas = [
+    { q: 'Qual é o seu lanche ideal?', o: [['Pizza gigante', 1], ['Algo bonito, para fotografar', 2], ['O que estiver pronto, sem drama', 0], ['Eu não como, eu observo', 3]] },
+    { q: 'O alarme do museu dispara. O que você faz?', o: [['Penso na saída mais rápida', 0], ['Pego o lanche e corro', 1], ['Tiro uma foto antes', 2], ['Paro o tempo e resolvo', 3]] },
+    { q: 'Qual superpoder você escolhe?', o: [['Ficar calmo em qualquer situação', 0], ['Comida infinita', 1], ['Foto que mostra a verdade', 2], ['Parar o tempo', 3]] },
+    { q: 'No grupo de amigos, você é...', o: [['Quem resolve o problema', 0], ['O engraçado', 1], ['Quem registra tudo', 2], ['Quem aparece na hora certa', 3]] },
+    { q: 'Qual é o seu lugar favorito?', o: [['Um museu cheio de história', 0], ['A cozinha', 1], ['Qualquer lugar com boa luz', 2], ['Perto de um relógio gigante', 3]] }
+  ];
+  var resultados = [
+    ['Yoshi', 'Calmo, esperto e com a cabeça fria. Quando o caos chega, você já tem um plano.'],
+    ['Levi', 'Divertido, esfomeado e sempre no meio da confusão. A turma não teria graça sem você.'],
+    ['Bia', 'Observadora e curiosa. Você nota o que ninguém viu, e a foto prova.'],
+    ['Supernova', 'Misterioso e poderoso. Você aparece quando o tempo mais precisa.']
+  ];
+  var qbox = document.getElementById('quizbox'), qi = 0, pontos = [0, 0, 0, 0];
+  function quiz() {
+    if (qi >= perguntas.length) {
+      var m = 0; for (var i = 1; i < 4; i++) if (pontos[i] > pontos[m]) m = i;
+      qbox.innerHTML = '<div class="res"><div>' + elenco[m].svg + '</div><div><div class="step">Você é...</div><h3>' + resultados[m][0] + '</h3><p>' + resultados[m][1] + '</p><button class="btn" id="qagain" type="button">Fazer de novo</button></div></div>';
+      document.getElementById('qagain').addEventListener('click', function () { qi = 0; pontos = [0, 0, 0, 0]; quiz(); });
+      return;
+    }
+    var p = perguntas[qi];
+    qbox.innerHTML = '<div class="step">Pergunta ' + (qi + 1) + ' de ' + perguntas.length + '</div><div class="q">' + p.q + '</div><div class="opts"></div>';
+    var cont = qbox.querySelector('.opts');
+    p.o.forEach(function (o) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.textContent = o[0];
+      b.addEventListener('click', function () { pontos[o[1]]++; qi++; quiz(); });
+      cont.appendChild(b);
+    });
+  }
+  quiz();
+
+  // ---------- memoria ----------
+  var memoEl = document.getElementById('memo'), mm = document.getElementById('mmoves'), mp = document.getElementById('mpairs'), mwin = document.getElementById('mwin'), mbest = document.getElementById('mbest');
+  var aberta = [], travado = false, jog = 0, pares = 0;
+  function mb() { try { return parseInt(localStorage.getItem('yoshi-memo') || '0', 10) || 0; } catch (e) { return 0; } }
+  function mostraMb() { var b = mb(); mbest.textContent = b ? '· Recorde: ' + b + ' jogadas' : ''; }
+  function embaralha() {
+    var a = [0, 1, 2, 3, 0, 1, 2, 3];
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+    aberta = []; travado = false; jog = 0; pares = 0; mm.textContent = '0'; mp.textContent = '0'; mwin.textContent = ''; memoEl.innerHTML = '';
+    a.forEach(function (v) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'mcard'; b.textContent = '?'; b.setAttribute('aria-label', 'Carta virada para baixo'); b.dataset.v = v;
+      b.addEventListener('click', function () { vira(b); });
+      memoEl.appendChild(b);
+    });
+    mostraMb();
+  }
+  function vira(b) {
+    if (travado || b.classList.contains('open') || b.classList.contains('ok')) return;
+    b.classList.add('open'); b.innerHTML = elenco[b.dataset.v].svg; b.setAttribute('aria-label', elenco[b.dataset.v].nome); aberta.push(b);
+    if (aberta.length < 2) return;
+    jog++; mm.textContent = jog; travado = true;
+    var x = aberta[0], y = aberta[1];
+    if (x.dataset.v === y.dataset.v) {
+      x.classList.add('ok'); y.classList.add('ok'); aberta = []; travado = false; pares++; mp.textContent = pares;
+      if (pares === 4) {
+        var best = mb(), novo = !best || jog < best; if (novo) { try { localStorage.setItem('yoshi-memo', String(jog)); } catch (e) {} }
+        mwin.textContent = novo ? 'Você achou todos os pares em ' + jog + ' jogadas. Novo recorde!' : 'Você achou todos os pares em ' + jog + ' jogadas.'; mostraMb();
+      }
+    } else {
+      setTimeout(function () {
+        [x, y].forEach(function (c) { c.classList.remove('open'); c.textContent = '?'; c.setAttribute('aria-label', 'Carta virada para baixo'); });
+        aberta = []; travado = false;
+      }, 800);
+    }
+  }
+  document.getElementById('mreset').addEventListener('click', embaralha);
+  embaralha();
+
+  // ---------- ideias da parte 2 ----------
+  var ideias = ['E se o Supernova falasse?', 'E se o tempo parasse por 1 hora?', 'E se o Levi ganhasse um poder?', 'E se a Bia visse o futuro?', 'E se o ladrão voltasse?'];
+  var ideiasEl = document.getElementById('ideas'), pick = document.getElementById('pick');
+  var sel = ''; try { sel = localStorage.getItem('yoshi-ideia') || ''; } catch (e) {}
+  function monta() {
+    ideiasEl.innerHTML = '';
+    ideias.forEach(function (t) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t; b.setAttribute('aria-pressed', String(t === sel));
+      b.addEventListener('click', function () { sel = t; try { localStorage.setItem('yoshi-ideia', t); } catch (e) {} monta(); });
+      ideiasEl.appendChild(b);
+    });
+    pick.textContent = sel ? 'Você escolheu: ' + sel + ' Agora comente CONTINUA no vídeo para apoiar.' : '';
+  }
+  monta();
+})();
+</script>
+
+<script>
+(function () {
+  var btn = document.getElementById('cod-btn'), tela = document.getElementById('cod'), x = document.getElementById('cod-x');
+  var form = document.getElementById('cod-form'), inp = document.getElementById('cod-in'), msg = document.getElementById('cod-msg'), vid = document.getElementById('cod-video');
+  var CODIGO = 'cabulosa', ARQUIVO = 'cabulosa.mp4';
+  function noFim() { return window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 90; }
+  function atualiza() { btn.classList.toggle('on', noFim()); }
+  window.addEventListener('scroll', atualiza, { passive: true }); window.addEventListener('resize', atualiza); atualiza();
+  function abre() { tela.hidden = false; document.body.style.overflow = 'hidden'; msg.textContent = ''; msg.className = 'cod-msg'; setTimeout(function () { inp.focus(); }, 30); }
+  function fecha() { tela.hidden = true; document.body.style.overflow = ''; try { vid.pause(); } catch (e) {} vid.hidden = true; inp.value = ''; btn.focus(); }
+  btn.addEventListener('click', abre); x.addEventListener('click', fecha);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !tela.hidden) fecha(); });
+  function limpa(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase(); }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (limpa(inp.value) === CODIGO) {
+      msg.className = 'cod-msg'; msg.textContent = 'Código certo! Carregando o vídeo...';
+      vid.hidden = false; vid.onerror = function () { vid.hidden = true; msg.className = 'cod-msg erro'; msg.textContent = 'O código está certo, mas o vídeo ainda não foi colocado aqui.'; };
+      vid.onloadeddata = function () { msg.textContent = 'Código certo!'; };
+      vid.src = ARQUIVO; vid.load(); var p = vid.play(); if (p && p.catch) p.catch(function () {});
+    } else {
+      msg.className = 'cod-msg erro'; msg.textContent = 'Código errado. Tente de novo.'; vid.hidden = true; try { vid.pause(); } catch (e2) {}
+    }
+  });
+})();
+</script>
